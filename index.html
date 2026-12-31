@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseBoard — SaaS Revenue &amp; Retention Analytics</title>
+  <meta name="description" content="Interactive SaaS revenue analytics dashboard with MRR trends, cohort retention heatmap, plan breakdown, searchable accounts, and CSV export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-dot"></span>
+        <span>PulseBoard</span>
+      </div>
+      <nav class="side-nav" id="sideNav">
+        <button class="side-item active" data-view="overview" type="button">Overview</button>
+        <button class="side-item" data-view="customers" type="button">Customers</button>
+        <button class="side-item" data-view="cohorts" type="button">Cohorts</button>
+      </nav>
+      <div class="side-foot">
+        <div class="demo-note">Sample SaaS dataset<br />100% client-side demo</div>
+        <a class="back-link" href="https://nikilbb.github.io/" target="_blank" rel="noopener">← Portfolio</a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Revenue Overview</h1>
+          <p class="subtitle" id="pageSub">Live interactive KPIs across subscription plans &amp; cohorts</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="seg" id="rangeSeg" role="group" aria-label="Date range">
+            <button data-range="30d" type="button">30D</button>
+            <button data-range="90d" type="button">90D</button>
+            <button class="active" data-range="12m" type="button">12M</button>
+          </div>
+          <select id="planFilter" class="select" aria-label="Filter by plan">
+            <option value="all">All plans</option>
+            <option value="Starter">Starter</option>
+            <option value="Pro">Pro</option>
+            <option value="Enterprise">Enterprise</option>
+          </select>
+          <button id="exportCsv" class="btn btn-primary" type="button">Export CSV</button>
+          <button id="themeBtn" class="btn btn-ghost" type="button">Dark</button>
+        </div>
+      </header>
+
+      <!-- Overview -->
+      <section id="view-overview" class="view active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="panel-grid">
+          <article class="panel span-2">
+            <div class="panel-head">
+              <div>
+                <h2>Monthly Recurring Revenue</h2>
+                <p>Hover to inspect period revenue &amp; net new accounts</p>
+              </div>
+              <span class="mono-pill" id="chartBadge">12M · USD</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="mrrChart" height="250"></canvas>
+              <div class="tooltip" id="chartTip" hidden></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Plan Mix</h2>
+                <p>Share of active MRR by tier</p>
+              </div>
+            </div>
+            <div id="planBars" class="plan-bars"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Top Accounts</h2>
+              <p>Click column headers to sort</p>
+            </div>
+            <input id="quickSearch" class="search" type="search" placeholder="Search company…" aria-label="Search accounts" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="company">Account</th>
+                  <th data-sort="plan">Plan</th>
+                  <th data-sort="mrr">MRR</th>
+                  <th data-sort="seats">Seats</th>
+                  <th data-sort="status">Status</th>
+                  <th data-sort="health">Health</th>
+                </tr>
+              </thead>
+              <tbody id="overviewRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Customers View -->
+      <section id="view-customers" class="view">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>All Subscription Accounts</h2>
+              <p id="customerCount">Showing all accounts</p>
+            </div>
+            <input id="custSearch" class="search" type="search" placeholder="Search company, owner, or status…" aria-label="Search customers" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="company">Account</th>
+                  <th data-sort="owner">Owner</th>
+                  <th data-sort="plan">Plan</th>
+                  <th data-sort="mrr">MRR</th>
+                  <th data-sort="seats">Seats</th>
+                  <th data-sort="status">Status</th>
+                  <th data-sort="health">Health</th>
+                </tr>
+              </thead>
+              <tbody id="customerRows"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <!-- Cohorts View -->
+      <section id="view-cohorts" class="view">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Net Revenue Retention Cohorts</h2>
+              <p>Percentage of starting cohort MRR retained each month (M0–M5)</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="cohort-table" id="cohortTable"></table>
+          </div>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
